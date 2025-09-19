@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tourist Safety — Home</title>
+  <meta name="description" content="Tourist Safety App — emergency help, authorised hotels, tour providers, live tracking, multilingual voice guide and more." />
+  <style>
+    :root{ --accent:#0b79d0; --accent-dark:#0962a0; --muted:#666 }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial,sans-serif;margin:0;background:#f6f8fb;color:#1b1b1b}
+    .logout-btn {
+  background: #ff3b30;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease-in-out;
+}
+.logout-btn:hover {
+  background: #d62d20;
+}
+    header{background:linear-gradient(90deg,var(--accent),#18a1d8);color:white;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{width:48px;height:48px;border-radius:8px;background:white;padding:6px}
+    .container{max-width:1200px;margin:20px auto;padding:0 16px}
+    .grid{display:grid;gap:16px}
+    .cols-3{grid-template-columns:1fr 360px}
+    .card{background:white;border-radius:12px;padding:16px;box-shadow:0 4px 18px rgba(20,20,30,0.06)}
+    h1,h2{margin:0 0 12px}
+    p{margin:0 0 12px}
+    .sos-btn{position:fixed;right:18px;bottom:18px;background:#ff3b30;color:white;border-radius:50%;width:68px;height:68px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,0.18);z-index:999}
+    .sos-btn:active{transform:scale(.98)}
+    .top-utilities{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .pill{background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:20px;font-weight:600}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .list-item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;border:1px dashed #e6eef7}
+    .list-item .meta{display:flex;gap:10px;align-items:center}
+    #map{width:100%;height:300px;border-radius:8px}
+    .chatbox{position:fixed;right:18px;bottom:100px;width:320px;max-height:500px;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,0.18);z-index:998}
+    .chat-header{background:linear-gradient(90deg,var(--accent),#18a1d8);color:white;padding:12px;display:flex;align-items:center;gap:10px}
+    .chat-messages{padding:12px;flex:1;overflow:auto;background:#f9fbff}
+    .chat-input{display:flex;border-top:1px solid #eee;padding:10px;background:white}
+    .chat-input input{flex:1;padding:8px;border-radius:8px;border:1px solid #ddd}
+    .chat-input button{margin-left:8px;padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:white}
+    @media (max-width:900px){.cols-3{grid-template-columns:1fr}.chatbox{right:8px;left:8px;width:auto}}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--accent);color:white;text-decoration:none;font-weight:700;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+    .rating{color:#ffb400;font-weight:700}
+    footer{padding:18px;text-align:center;color:#555}
+    /* --- NEW Live Updates styles --- */
+    .live-updates{background:#eef7ff;border:1px solid #cce3f9;border-radius:12px;padding:12px;margin-top:8px}
+    .live-btn{background:#0b79d0;color:white;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%23ffffff'/><path d='M12 3l2.8 5.8L20 10l-4 3 1 6-5-3-5 3 1-6L4 10l5.2-1.2z' fill='%230b79d0'/></svg>" alt="logo">
+      <div>
+        <strong>Tourist Safety</strong><br>
+        <span class="muted">Smart safety for every journey</span>
+      </div>
+    </div>
+    <div class="top-utilities">
+      <div class="pill">Help Desk: <strong>+91 22 1234 5678</strong></div>
+      <div class="pill">Customer Care: <strong>+91 80 9876 5432</strong></div>
+      <a class="pill" href="tel:+919112223334">Emergency Call</a>
+      <a href="login.html" class="logout-btn">Logout</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid cols-3">
+      <section class="card">
+        <h1>Welcome, Traveller</h1>
+        <p>Stay safe with live tracking, SOS, authorised hotels, verified tour operators with fixed prices, voice AI guide and 24/7 support.</p>
+
+        <h2>Quick Actions</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn" href="#report">Report Incident</a>
+          <a class="btn" href="#hotels">Govt. Hotels</a>
+          <a class="btn" href="#tours">Tour Providers</a>
+          <a class="btn" id="start-voice-guide" href="#">Start Voice Guide</a>
+        </div>
+
+        <hr style="margin:14px 0">
+
+        <h2>Live Tourist Tracking</h2>
+        <p class="muted">Location updates powered by Google Maps Platform (replace API_KEY below).</p>
+        <div id="map" aria-label="Live map showing tourist location">Loading map…</div>
+
+        <!-- NEW Live Updates of the Area -->
+        <h2 style="margin-top:14px">Live Updates of the Area</h2>
+        <div class="live-updates">
+          <button class="live-btn" id="get-updates">Get Live Updates</button>
+          <div id="updates-output" class="muted" style="margin-top:8px">Click the button to fetch weather/alerts for your location.</div>
+        </div>
+
+        <h2 style="margin-top:14px">Digital Tourist ID</h2>
+        <div class="card" style="padding:10px;margin-top:8px">
+          <strong>ID:</strong> <span id="tourist-id">TS-4521-IND</span><br>
+          <strong>Name:</strong> John Doe<br>
+          <strong>Visit:</strong> 5 days remaining<br>
+          <a class="muted" href="#">Download QR Pass</a>
+        </div>
+
+      </section>
+
+      <aside class="card">
+        <h2>Emergency & SOS</h2>
+        <p class="muted">Tap SOS to call and send your location to emergency contacts.</p>
+        <button class="sos-like btn" id="sos-action" style="width:100%">SOS — Send Alert</button>
+        <hr style="margin:12px 0">
+        <h3>Nearest Police Station</h3>
+        <div class="list">
+          <div class="list-item"><div class="meta"><strong>Central Police Station</strong><div class="muted">1.8 km</div></div><a href="tel:+911122334455" class="btn">Call</a></div>
+          <div class="list-item"><div class="meta"><strong>East Police Outpost</strong><div class="muted">3.2 km</div></div><a href="tel:+911122334456" class="btn">Call</a></div>
+        </div>
+        <hr style="margin:12px 0">
+        <h3>Healthcare</h3>
+        <div class="list">
+          <div class="list-item"><div class="meta"><div><strong>City Hospital</strong><div class="muted">Emergency / 24x7</div></div></div><a href="tel:+911122334499" class="btn">Call</a></div>
+          <div class="list-item"><div class="meta"><div><strong>Dr. Meera Patel (GP)</strong><div class="muted">2.1 km</div></div></div><a class="btn" href="tel:+919876543210">Call</a></div>
+        </div>
+        <hr style="margin:12px 0">
+        <h3>Language</h3>
+        <label class="muted">Select UI / TTS language</label>
+        <select id="language-select" style="width:100%;padding:8px;border-radius:8px;margin-top:8px">
+          <option value="en-GB">English</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="es-ES">Spanish</option>
+        </select>
+        <button class="btn" id="play-sample-tts" style="margin-top:8px;width:100%">Play Safety Message</button>
+      </aside>
+    </div>
+
+    <!-- rest of your sections unchanged (hotels, tours, report, etc.) -->
+    <section class="card" id="hotels" style="margin-top:16px">
+      <h2>Government-Authorised Hotels</h2>
+      <p class="muted">Verified hotels with fixed, transparent pricing (GST included)</p>
+      <!-- hotel list here -->
+    </section>
+
+    <section class="card" id="report" style="margin-top:16px">
+      <h2>Report an Incident</h2>
+      <p class="muted">Fill this form to alert local authorities and our 24/7 helpdesk.</p>
+      <form id="incident-form" style="display:grid;gap:8px">
+        <input placeholder="Your name" required />
+        <input placeholder="Contact number" required />
+        <textarea placeholder="Describe incident" rows="3"></textarea>
+        <label class="muted">Attach photo (optional)</label>
+        <input type="file" />
+        <div style="display:flex;gap:8px">
+          <button class="btn" type="button" id="send-incident">Send Report</button>
+          <button class="muted" type="reset">Reset</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div class="chatbox" id="help-chat" aria-live="polite">
+    <div class="chat-header"><strong>24/7 Help Chat</strong><span style="margin-left:auto" class="muted">Online</span></div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input">
+      <input id="chat-input" placeholder="Ask for help or type 'SOS'" />
+      <button id="chat-send">Send</button>
+    </div>
+  </div>
+
+  <a class="sos-btn" id="global-sos" href="#" title="SOS">SOS</a>
+
+  <footer>
+    © <span id="year"></span> Tourist Safety — Government Approved Platform • Customer Care: <strong>+91 80 9876 5432</strong>
+  </footer>
+
+  <script>
+    // Confirm before logging out
+document.querySelector('.logout-btn').addEventListener('click', function(e){
+  if(!confirm("Are you sure you want to logout?")) {
+    e.preventDefault();
+  }
+});
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // --- SOS behavior ---
+    function sendSosAlert(){
+      alert('SOS activated — your location will be shared with emergency contacts and authorities (demo).');
+      if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(function(pos){
+          console.log('coords', pos.coords.latitude, pos.coords.longitude);
+        });
+      }
+    }
+    document.getElementById('global-sos').addEventListener('click', function(e){ e.preventDefault(); sendSosAlert(); });
+    document.getElementById('sos-action').addEventListener('click', sendSosAlert);
+
+    // --- Incident form send (demo) ---
+    document.getElementById('send-incident').addEventListener('click', function(){
+      alert('Report sent to local authorities and helpdesk (demo).');
+    });
+
+    // --- Chat demo ---
+    const messagesEl = document.getElementById('chat-messages');
+    function addChat(from, text){
+      const el = document.createElement('div');
+      el.style.marginBottom='8px';
+      el.innerHTML = '<strong>'+from+':</strong> <div>'+text+'</div>';
+      messagesEl.appendChild(el);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    document.getElementById('chat-send').addEventListener('click', function(){
+      const val = document.getElementById('chat-input').value.trim();
+      if(!val) return;
+      addChat('You', val);
+      document.getElementById('chat-input').value='';
+      setTimeout(()=> addChat('Support', 'Thanks — we received your message. If this is an emergency, tap SOS.'), 700);
+    });
+
+    // --- Voice-based multilingual safety guide ---
+    const voicesCache = [];
+    function populateVoices(){
+      const v = speechSynthesis.getVoices();
+      voicesCache.length=0; voicesCache.push(...v);
+    }
+    speechSynthesis.onvoiceschanged = populateVoices;
+    populateVoices();
+
+    function speakText(text, langCode){
+      if(!('speechSynthesis' in window)) { alert('TTS not supported in this browser'); return; }
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = voicesCache.find(v=>v.lang && v.lang.startsWith(langCode.split('-')[0]));
+      if(voice) utter.voice = voice;
+      utter.lang = langCode;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+    }
+    const safetyMessages = {
+      'en-GB': 'Welcome to Tourist Safety. In case of emergency press the SOS button.',
+      'hi-IN': 'टूरिस्ट सेफ़्टी में आपका स्वागत है। आपातकाल की स्थिति में SOS बटन दबाएँ।',
+      'bn-IN': 'ট্যুরিস্ট সেফটিতে স্বাগতম। জরুরি হলে SOS বোতাম টিপুন।',
+      'mr-IN': 'टुरिस्ट सेफ्टी मध्ये आपले स्वागत आहे. आपत्कालीन परिस्थितीत SOS दाबा.'
+    };
+    document.getElementById('play-sample-tts').addEventListener('click', ()=>{
+      const lang = document.getElementById('language-select').value;
+      const msg = safetyMessages[lang] || safetyMessages['en-GB'];
+      speakText(msg, lang);
+    });
+    document.getElementById('start-voice-guide').addEventListener('click', function(e){ e.preventDefault();
+      const lang = document.getElementById('language-select').value;
+      const guide = safetyMessages[lang] || safetyMessages['en-GB'];
+      speakText(guide, lang);
+    });
+
+    // --- NEW Live Updates feature ---
+    document.getElementById('get-updates').addEventListener('click', ()=>{
+      const output=document.getElementById('updates-output');
+      if(!navigator.geolocation){
+        output.textContent='Geolocation not supported on this browser.';
+        return;
+      }
+      output.textContent='Fetching your location…';
+      navigator.geolocation.getCurrentPosition(pos=>{
+        const lat=pos.coords.latitude.toFixed(3);
+        const lon=pos.coords.longitude.toFixed(3);
+        output.textContent=`Your location: ${lat}, ${lon}. Fetching weather/alerts…`;
+        // Demo: Replace with your API call
+        setTimeout(()=>{
+          // Example placeholder weather update
+          output.textContent=`Area Update: Clear skies, 28°C. No alerts in your vicinity. (Demo data)`;
+        },1500);
+      }, err=>{
+        output.textContent='Unable to get location: '+err.message;
+      });
+    });
+
+    // --- Google Maps / Tracking placeholder ---
+    function initMapDemo(){
+      if(!window.google) return;
+      const map = new google.maps.Map(document.getElementById('map'), { center:{lat:20.5937,lng:78.9629}, zoom:5 });
+      const marker = new google.maps.Marker({position:{lat:20.5937,lng:78.9629},map, title:'You (demo)'});
+    }
+    // Load Google Maps script by uncommenting below and replacing your API key
+    /*
+    const script = document.createElement('script');
+    script.src = 'https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMapDemo';
+    script.async = true; document.head.appendChild(script);
+    */
+  </script>
+</body>
+</html>

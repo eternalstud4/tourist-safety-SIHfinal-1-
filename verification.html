@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tourist Safety — ID Verification</title>
+<style>
+    
+  :root{
+    --primary:#0077b6;
+    --accent:#00b4d8;
+    --bg1:linear-gradient(135deg,#4facfe,#00f2fe);
+    --card-bg:#ffffff;
+    --muted:#6b7280;
+    --success:#16a34a;
+    --danger:#ef4444;
+    --glass: rgba(255,255,255,0.85);
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,Arial,sans-serif}
+  body{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background: var(--bg1);
+    padding:24px;
+  }
+
+  .wrap{
+    width:100%; max-width:940px; background:var(--card-bg); border-radius:12px;
+    box-shadow:0 20px 50px rgba(2,6,23,0.25); overflow:hidden; display:grid; grid-template-columns: 360px 1fr;
+  }
+
+  /* Left panel: branding & steps */
+  .side{
+    padding:28px; background: linear-gradient(180deg, rgba(0,119,182,0.06), rgba(0,119,182,0.02));
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px; margin-bottom:18px;
+  }
+  .logo{
+    width:56px; height:56px; border-radius:10px; display:grid; place-items:center;
+    background: linear-gradient(135deg,var(--primary),var(--accent)); color:#fff; font-weight:700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  }
+  h1{font-size:18px; color:var(--primary); margin-bottom:4px;}
+  p.lead{color:var(--muted); font-size:13px; line-height:1.3;}
+
+  .steps{margin-top:22px; display:flex; flex-direction:column; gap:10px}
+  .step{
+    display:flex; gap:12px; align-items:center; padding:10px; border-radius:8px;
+    background: rgba(0,0,0,0.02);
+  }
+  .step .num{width:32px;height:32px;border-radius:8px;background:#fff;display:grid;place-items:center;font-weight:700;color:var(--primary);box-shadow:0 2px 6px rgba(0,0,0,0.06)}
+  .step strong{font-size:14px}
+  .step small{display:block;color:var(--muted); font-size:12px}
+
+  /* Right panel: form */
+  .content{padding:28px 32px; position:relative}
+  .cardTitle{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px}
+  .cardTitle h2{color:var(--primary); font-size:18px}
+  .status{font-size:13px; color:var(--muted)}
+
+  form{display:grid; gap:12px}
+  .row{display:flex; gap:12px}
+  .col{flex:1}
+  label{display:block;font-size:13px;color:var(--muted); margin-bottom:6px}
+  input[type="text"], input[type="email"], input[type="number"], input[type="password"], textarea, select{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid #e6e9ef; outline:none;
+    font-size:14px; background:#fff;
+  }
+  textarea{min-height:80px; resize:vertical}
+  .radioRow{display:flex; gap:12px; align-items:center}
+  .radioRow input{margin-right:6px}
+
+  .small{font-size:13px;color:var(--muted)}
+  .hint{font-size:12px;color:#9ca3af;margin-top:6px}
+
+  .actions{display:flex; gap:12px; margin-top:10px}
+  button{padding:10px 14px; border-radius:10px; border:0; cursor:pointer; font-weight:700}
+  .btnPrimary{background:var(--primary); color:#fff}
+  .btnGhost{background:transparent; border:1px solid #e6e9ef; color:var(--primary)}
+
+  .otpRow{display:flex; gap:10px; align-items:center}
+  .otpInput{width:160px}
+  .resend{font-size:13px;color:var(--primary); text-decoration:underline; cursor:pointer}
+  .resend.disabled{color:#b7d7ea; text-decoration:none; cursor:default}
+
+  .uploadBox{
+    border:1px dashed #dbeafe; padding:12px; border-radius:8px; display:flex; gap:12px; align-items:center;
+    background: linear-gradient(180deg, rgba(79,172,254,0.03), rgba(0,242,254,0.01));
+  }
+  .thumb{width:84px;height:60px;border-radius:6px;background:#f8fafc;display:grid;place-items:center;color:#0f172a;border:1px solid #e6eef8; overflow:hidden}
+  .thumb img{width:100%; height:100%; object-fit:cover}
+  .cameraPreview{display:flex; gap:10px; align-items:center}
+  video{width:240px; max-width:100%; border-radius:8px; background:#000}
+
+  .verified{color:var(--success); font-weight:700}
+  .failed{color:var(--danger); font-weight:700}
+
+  .finalNote{margin-top:14px;color:var(--muted); font-size:13px}
+
+  /* Status badges */
+  .badge{padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;background:#eefdf3;color:var(--success); display:inline-block}
+  .badge.warn{background:#fff5f5;color:var(--danger)}
+
+  @media(max-width:880px){
+    .wrap{grid-template-columns:1fr; width:100%}
+    .side{order:2}
+  }
+  .home-btn {
+  display: inline-block;
+  padding: 10px 18px;
+  background: #0077b6;      /* same blue as login button */
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: bold;
+  transition: background 0.3s ease;
+}
+
+.home-btn:hover {
+  background: #005f8a;       /* darker blue on hover */
+}
+</style>
+</head>
+<body>
+
+<div class="wrap" role="main" aria-labelledby="page-title">
+  <!-- LEFT -->
+  <aside class="side" aria-hidden="false">
+    <div class="brand">
+      <div class="logo">TS</div>
+      <div>
+        <h1 id="page-title">Tourist Safety</h1>
+        <p class="lead">Secure ID verification for safe travels. Upload government ID, verify phone & email.</p>
+      </div>
+    </div>
+
+    <div class="steps" aria-hidden="false">
+      <div class="step"><div class="num">1</div><div><strong>Personal Details</strong><small>Enter your basic info</small></div></div>
+      <div class="step"><div class="num">2</div><div><strong>Contact Verification</strong><small>Phone & Email OTP</small></div></div>
+      <div class="step"><div class="num">3</div><div><strong>ID Submission</strong><small>Aadhaar / Passport & photo</small></div></div>
+      <div class="step"><div class="num">4</div><div><strong>Complete</strong><small>Final review & submit</small></div></div>
+    </div>
+  </aside>
+
+  <!-- RIGHT -->
+  <section class="content" aria-live="polite">
+    <div class="cardTitle">
+      <h2>ID Verification</h2>
+      <div class="status">Progress: <span id="progressText">Step 1 of 4</span></div>
+    </div>
+
+    <form id="verificationForm" novalidate>
+      <!-- STEP 1: Personal -->
+      <fieldset id="step1">
+        <legend class="small"><strong>Personal Details</strong></legend>
+
+        <div class="row">
+          <div class="col">
+            <label for="fullName">Full name</label>
+            <input id="fullName" type="text" placeholder="e.g. John Doe" required />
+          </div>
+          <div class="col">
+            <label for="age">Age</label>
+            <input id="age" type="number" min="1" max="120" placeholder="Age" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>Sex</label>
+            <div class="radioRow" role="radiogroup" aria-label="Sex">
+              <label><input type="radio" name="sex" value="Male" checked/> Male</label>
+              <label><input type="radio" name="sex" value="Female" /> Female</label>
+              <label><input type="radio" name="sex" value="Other" /> Other</label>
+            </div>
+          </div>
+          <div class="col">
+            <label for="nationality">Nationality</label>
+            <select id="nationality" required>
+              <option value="India">India</option>
+              <option value="Other">Other (Foreigner)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="address">Address</label>
+          <textarea id="address" placeholder="Permanent address / temporary stay address"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="toStep2" class="btnPrimary">Continue →</button>
+          <button type="button" class="btnGhost" id="saveDraft">Save Draft</button>
+        </div>
+      </fieldset>
+
+      <!-- STEP 2: Contact verification -->
+      <fieldset id="step2" style="display:none">
+        <legend class="small"><strong>Contact Verification</strong></legend>
+
+        <div class="row">
+          <div class="col">
+            <label for="phone">Mobile number (for OTP)</label>
+            <input id="phone" type="text" placeholder="+91xxxxxxxxxx or +countrycode..." />
+            <div class="hint">We'll send a 6-digit OTP to your phone.</div>
+          </div>
+          <div class="col">
+            <label for="phoneStatus">Status</label>
+            <div style="padding-top:6px"><span id="phoneVerified" class="badge" style="display:none">Phone verified</span></div>
+          </div>
+        </div>
+
+        <div class="otpRow">
+          <input id="phoneOtpInput" class="otpInput" type="text" placeholder="Enter OTP" maxlength="6" />
+          <button type="button" id="sendPhoneOtp" class="btnPrimary">Send OTP</button>
+          <div style="margin-left:auto; text-align:right;">
+            <div id="phoneCountdown" class="small"></div>
+            <div id="phoneResend" class="resend disabled">Resend</div>
+          </div>
+        </div>
+
+        <hr style="margin:12px 0" />
+
+        <div>
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="you@example.com" />
+          <div class="hint">We will send an OTP to your email for verification.</div>
+        </div>
+
+        <div class="otpRow" style="margin-top:8px">
+          <input id="emailOtpInput" class="otpInput" type="text" placeholder="Enter email OTP" maxlength="6" />
+          <button type="button" id="sendEmailOtp" class="btnPrimary">Send Email OTP</button>
+          <div style="margin-left:auto; text-align:right;">
+            <div id="emailCountdown" class="small"></div>
+            <div id="emailResend" class="resend disabled">Resend</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="backTo1" class="btnGhost">← Back</button>
+          <button type="button" id="toStep3" class="btnPrimary">Continue →</button>
+        </div>
+      </fieldset>
+
+      <!-- STEP 3: ID Upload & Aadhaar/Passport -->
+      <fieldset id="step3" style="display:none">
+        <legend class="small"><strong>ID Document</strong></legend>
+
+        <!-- Conditional: Aadhaar or Passport -->
+        <div id="indianBlock">
+          <label for="aadhaar">Aadhaar number</label>
+          <input id="aadhaar" type="text" placeholder="12-digit Aadhaar" maxlength="12" />
+          <div class="hint">Aadhaar will be verified via OTP. Only for Indian nationals.</div>
+
+          <div class="row" style="margin-top:8px">
+            <div class="col">
+              <label for="aadhaarOtpInput">Aadhaar OTP</label>
+              <input id="aadhaarOtpInput" class="otpInput" type="text" maxlength="6" placeholder="Enter Aadhaar OTP" />
+            </div>
+            <div style="align-self:end">
+              <button type="button" id="sendAadhaarOtp" class="btnPrimary">Send Aadhaar OTP</button>
+            </div>
+          </div>
+          <div id="aadhaarStatus" class="small hint"></div>
+        </div>
+
+        <div id="foreignerBlock" style="display:none; margin-top:6px">
+          <label for="passportNo">Passport number</label>
+          <input id="passportNo" type="text" placeholder="Passport number" />
+          <div class="hint">Enter passport details for foreigners.</div>
+        </div>
+
+        <hr style="margin:12px 0" />
+
+        <label>Upload government ID (Aadhaar / Passport) — from camera or gallery</label>
+        <div class="uploadBox" style="margin-bottom:8px">
+          <div class="thumb" id="fileThumb">No file</div>
+          <div style="flex:1">
+            <input id="idFile" type="file" accept="image/*,application/pdf" capture="environment" style="display:block" />
+            <div class="hint">You can choose from gallery or use your camera (mobile). PDF supported for scanned docs.</div>
+            <div style="margin-top:8px">
+              <button type="button" id="openCamera" class="btnGhost">Open Webcam</button>
+              <button type="button" id="takePhoto" class="btnPrimary" style="display:none">Capture</button>
+              <button type="button" id="closeCamera" class="btnGhost" style="display:none">Close Webcam</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Camera preview -->
+        <div id="cameraArea" style="display:none; margin-bottom:10px">
+          <video id="video" autoplay playsinline></video>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="backTo2" class="btnGhost">← Back</button>
+          <button type="button" id="toStep4" class="btnPrimary">Review & Submit →</button>
+        </div>
+      </fieldset>
+
+      <!-- STEP 4: Review & submit -->
+      <fieldset id="step4" style="display:none">
+        <legend class="small"><strong>Review & Submit</strong></legend>
+
+        <div>
+          <strong>Full name:</strong> <span id="revName"></span>
+        </div>
+        <div>
+          <strong>Age / Sex:</strong> <span id="revAgeSex"></span>
+        </div>
+        <div>
+          <strong>Nationality:</strong> <span id="revNationality"></span>
+        </div>
+        <div>
+          <strong>Phone:</strong> <span id="revPhone"></span> <span id="revPhoneStatus" class="small"></span>
+        </div>
+        <div>
+          <strong>Email:</strong> <span id="revEmail"></span> <span id="revEmailStatus" class="small"></span>
+        </div>
+        <div>
+          <strong>ID Document:</strong> <span id="revIDDoc"></span>
+        </div>
+
+        <div class="finalNote">Please confirm all details are correct before submitting. Your data will be used only for tourist safety & verification by authorized agencies.</div>
+
+        <div class="actions" style="margin-top:14px">
+          <button type="button" id="backTo3" class="btnGhost">← Back</button>
+          <button type="submit" id="submitAll" class="btnPrimary">Submit Verification</button>
+        </div>
+
+        <div id="finalMessage" style="margin-top:12px"></div>
+        <div id="goHomeLink" style="display:none; margin-top:20px; text-align:center;">
+  <a href="homefinal.html" class="home-btn">Go to Home</a>
+</div>
+      </fieldset>
+    </form>
+  </section>
+</div>
+
+<script>
+    document.getElementById("verificationForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  // Show success message
+  document.getElementById("finalMessage").innerHTML = "<span style='color:green;'>✔ Verification successful!</span>";
+
+  // Show the hidden "Go to Home" button
+  document.getElementById("goHomeLink").style.display = "block";
+});
+/* ---------------------------
+  Simulated OTP / verification logic
+   - Purely client-side simulation.
+   - Replace with real APIs for production.
+----------------------------*/
+
+const state = {
+  step: 1,
+  phoneOtp: null,
+  phoneOtpExpires: null,
+  emailOtp: null,
+  emailOtpExpires: null,
+  aadhaarOtp: null,
+  aadhaarOtpExpires: null,
+  cameraStream: null,
+  uploadedFile: null
+};
+
+const progressText = document.getElementById('progressText');
+function updateProgress() {
+  progressText.textContent = `Step ${state.step} of 4`;
+}
+
+/* Step navigation */
+function showStep(n){
+  state.step = n;
+  updateProgress();
+  for(let i=1;i<=4;i++){
+    document.getElementById('step'+i).style.display = (i===n) ? '' : 'none';
+  }
+}
+showStep(1);
+
+/* Step 1 -> 2 */
+document.getElementById('toStep2').addEventListener('click', () => {
+  const name = document.getElementById('fullName').value.trim();
+  const age = document.getElementById('age').value.trim();
+  const nationality = document.getElementById('nationality').value;
+  if(!name || !age){ alert('Please enter your name and age.'); return; }
+
+  // show/hide conditional blocks in later steps
+  if(nationality === 'India'){
+    document.getElementById('indianBlock').style.display = '';
+    document.getElementById('foreignerBlock').style.display = 'none';
+  } else {
+    document.getElementById('indianBlock').style.display = 'none';
+    document.getElementById('foreignerBlock').style.display = '';
+  }
+
+  showStep(2);
+});
+
+/* Back buttons */
+document.getElementById('backTo1').addEventListener('click', ()=> showStep(1));
+document.getElementById('backTo2').addEventListener('click', ()=> showStep(2));
+document.getElementById('backTo3').addEventListener('click', ()=> showStep(3));
+
+/* ------------------------------
+  OTP utilities
+-------------------------------*/
+function generateOtp(){ return Math.floor(100000 + Math.random()*900000).toString(); }
+function nowPlusSeconds(s){ return Date.now() + s*1000; }
+function enableResend(elResend, countdownEl, otpType){
+  // enable after cooldown
+  elResend.classList.remove('disabled');
+  countdownEl.textContent = '';
+}
+function startCooldown(elResend, countdownEl, seconds=60){
+  elResend.classList.add('disabled');
+  let remaining = seconds;
+  countdownEl.textContent = `Resend in ${remaining}s`;
+  const iv = setInterval(()=>{
+    remaining--;
+    if(remaining<=0){
+      clearInterval(iv);
+      elResend.classList.remove('disabled');
+      countdownEl.textContent = '';
+    } else {
+      countdownEl.textContent = `Resend in ${remaining}s`;
+    }
+  },1000);
+}
+
+/* PHONE OTP */
+const sendPhoneOtpBtn = document.getElementById('sendPhoneOtp');
+const phoneResend = document.getElementById('phoneResend');
+const phoneCountdown = document.getElementById('phoneCountdown');
+const phoneOtpInput = document.getElementById('phoneOtpInput');
+const phoneVerifiedBadge = document.getElementById('phoneVerified');
+
+sendPhoneOtpBtn.addEventListener('click', () => {
+  const phone = document.getElementById('phone').value.trim();
+  if(!phone || phone.length < 6){ alert('Please enter a valid phone number'); return; }
+
+  state.phoneOtp = generateOtp();
+  state.phoneOtpExpires = nowPlusSeconds(5*60); // 5 minutes
+  // Simulated send: show toast with OTP (in real app don't do this)
+  alert(`(Simulated) OTP sent to ${phone}: ${state.phoneOtp}`);
+  startCooldown(phoneResend, phoneCountdown, 45);
+});
+
+phoneResend.addEventListener('click', ()=>{
+  if(phoneResend.classList.contains('disabled')) return;
+  sendPhoneOtpBtn.click();
+});
+
+/* Validate phone OTP on blur or when user types 6 digits */
+phoneOtpInput.addEventListener('input', ()=>{
+  const val = phoneOtpInput.value.trim();
+  if(val.length===6){
+    if(state.phoneOtp && Date.now() < state.phoneOtpExpires && val === state.phoneOtp){
+      phoneVerifiedBadge.style.display = '';
+    } else {
+      alert('Phone OTP invalid or expired. Try resend.');
+    }
+  }
+});
+
+/* EMAIL OTP */
+const sendEmailOtpBtn = document.getElementById('sendEmailOtp');
+const emailResend = document.getElementById('emailResend');
+const emailCountdown = document.getElementById('emailCountdown');
+const emailOtpInput = document.getElementById('emailOtpInput');
+
+sendEmailOtpBtn.addEventListener('click', () => {
+  const email = document.getElementById('email').value.trim();
+  if(!email || !email.includes('@')){ alert('Please enter a valid email address'); return; }
+
+  state.emailOtp = generateOtp();
+  state.emailOtpExpires = nowPlusSeconds(5*60);
+  alert(`(Simulated) Email OTP sent to ${email}: ${state.emailOtp}`);
+  startCooldown(emailResend, emailCountdown, 45);
+});
+
+emailResend.addEventListener('click', ()=>{
+  if(emailResend.classList.contains('disabled')) return;
+  sendEmailOtpBtn.click();
+});
+
+emailOtpInput.addEventListener('input', ()=>{
+  const val = emailOtpInput.value.trim();
+  if(val.length===6){
+    if(state.emailOtp && Date.now() < state.emailOtpExpires && val === state.emailOtp){
+      document.getElementById('revEmailStatus').textContent = ' (Verified)';
+      document.getElementById('revEmailStatus').style.color = 'var(--success)';
+    } else {
+      alert('Email OTP invalid or expired.');
+    }
+  }
+});
+
+/* Aadhaar OTP */
+const sendAadhaarOtpBtn = document.getElementById('sendAadhaarOtp');
+const aadhaarOtpInput = document.getElementById('aadhaarOtpInput');
+const aadhaarStatus = document.getElementById('aadhaarStatus');
+
+sendAadhaarOtpBtn.addEventListener('click', () => {
+  const aadhaar = document.getElementById('aadhaar').value.trim();
+  if(!/^\d{12}$/.test(aadhaar)){ alert('Enter valid 12-digit Aadhaar number'); return; }
+  state.aadhaarOtp = generateOtp();
+  state.aadhaarOtpExpires = nowPlusSeconds(5*60);
+  alert(`(Simulated) Aadhaar OTP sent: ${state.aadhaarOtp}`);
+  aadhaarStatus.textContent = 'Aadhaar OTP sent. Please enter the 6-digit OTP.';
+  startCooldown(sendAadhaarOtpBtn, aadhaarStatus, 45); // re-using startCooldown UI not ideal but fine
+});
+
+aadhaarOtpInput.addEventListener('input', ()=>{
+  const v = aadhaarOtpInput.value.trim();
+  if(v.length===6){
+    if(state.aadhaarOtp && Date.now() < state.aadhaarOtpExpires && v === state.aadhaarOtp){
+      aadhaarStatus.innerHTML = '<span class="verified">Aadhaar verified</span>';
+    } else {
+      aadhaarStatus.innerHTML = '<span class="failed">Invalid or expired Aadhaar OTP</span>';
+    }
+  }
+});
+
+/* Step 2 -> 3 */
+document.getElementById('toStep3').addEventListener('click', ()=>{
+  // check phone/email verification at least simulated
+  const phoneVerified = phoneVerifiedBadge.style.display !== 'none';
+  const emailVal = document.getElementById('email').value.trim();
+  const emailOtpVal = document.getElementById('emailOtpInput').value.trim();
+  const emailVerified = state.emailOtp && (emailOtpVal === state.emailOtp) && Date.now() < state.emailOtpExpires;
+
+  if(!phoneVerified){
+    if(!confirm('Phone not verified. Are you sure you want to continue?')) return;
+  }
+  if(!emailVerified){
+    if(!confirm('Email not verified. Are you sure you want to continue?')) return;
+  }
+
+  showStep(3);
+});
+
+/* ID file upload & preview */
+const idFile = document.getElementById('idFile');
+const fileThumb = document.getElementById('fileThumb');
+idFile.addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  state.uploadedFile = f;
+  if(f.type.startsWith('image/')){
+    const url = URL.createObjectURL(f);
+    fileThumb.innerHTML = `<img src="${url}" alt="doc preview">`;
+  } else {
+    fileThumb.innerHTML = `<div style="padding:6px;">${f.name}</div>`;
+  }
+});
+
+/* Webcam capture */
+const openCameraBtn = document.getElementById('openCamera');
+const takePhotoBtn = document.getElementById('takePhoto');
+const closeCameraBtn = document.getElementById('closeCamera');
+const cameraArea = document.getElementById('cameraArea');
+const video = document.getElementById('video');
+
+openCameraBtn.addEventListener('click', async ()=>{
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}, audio:false});
+    video.srcObject = stream;
+    state.cameraStream = stream;
+    cameraArea.style.display = '';
+    takePhotoBtn.style.display = '';
+    closeCameraBtn.style.display = '';
+    openCameraBtn.style.display = 'none';
+  }catch(err){
+    alert('Camera not available or permission denied.');
+    console.error(err);
+  }
+});
+
+takePhotoBtn.addEventListener('click', ()=>{
+  if(!state.cameraStream) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  canvas.toBlob((blob)=>{
+    // create a File object from blob
+    const file = new File([blob], `capture_${Date.now()}.jpg`, {type:'image/jpeg'});
+    state.uploadedFile = file;
+    const url = URL.createObjectURL(file);
+    fileThumb.innerHTML = `<img src="${url}" alt="captured">`;
+    // stop camera
+    stopCamera();
+  }, 'image/jpeg', 0.9);
+});
+
+closeCameraBtn.addEventListener('click', stopCamera);
+
+function stopCamera(){
+  if(state.cameraStream){
+    state.cameraStream.getTracks().forEach(t=>t.stop());
+    state.cameraStream = null;
+  }
+  cameraArea.style.display = 'none';
+  takePhotoBtn.style.display = 'none';
+  closeCameraBtn.style.display = 'none';
+  openCameraBtn.style.display = '';
+}
+
+/* Step 3 -> 4 (Review) */
+document.getElementById('toStep4').addEventListener('click', ()=>{
+  // basic checks
+  const nationality = document.getElementById('nationality').value;
+  if(nationality === 'India'){
+    const aadhaar = document.getElementById('aadhaar').value.trim();
+    if(!/^\d{12}$/.test(aadhaar)){
+      if(!confirm('Aadhaar appears invalid. Continue anyway?')) return;
+    }
+  } else {
+    const pass = document.getElementById('passportNo').value.trim();
+    if(!pass){
+      if(!confirm('Passport not entered. Continue anyway?')) return;
+    }
+  }
+  // ensure uploaded file
+  if(!state.uploadedFile){
+    if(!confirm('No ID document uploaded. Continue anyway?')) return;
+  }
+
+  // populate review
+  document.getElementById('revName').textContent = document.getElementById('fullName').value;
+  document.getElementById('revAgeSex').textContent = document.getElementById('age').value + ' / ' + (document.querySelector('input[name="sex"]:checked')?.value || '');
+  document.getElementById('revNationality').textContent = document.getElementById('nationality').value;
+  document.getElementById('revPhone').textContent = document.getElementById('phone').value || 'Not provided';
+  document.getElementById('revPhoneStatus').textContent = phoneVerifiedBadge.style.display !== 'none' ? ' (Verified)' : ' (Not verified)';
+  document.getElementById('revEmail').textContent = document.getElementById('email').value || 'Not provided';
+  document.getElementById('revEmailStatus').textContent = (state.emailOtp && document.getElementById('emailOtpInput').value.trim() === state.emailOtp) ? ' (Verified)' : ' (Not verified)';
+  document.getElementById('revIDDoc').textContent = state.uploadedFile ? state.uploadedFile.name || 'Captured image' : 'No document';
+
+  showStep(4);
+});
+
+/* Final submit */
+document.getElementById('verificationForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  // final validations
+  const phoneVerified = phoneVerifiedBadge.style.display !== 'none';
+  const emailVerified = state.emailOtp && document.getElementById('emailOtpInput').value.trim() === state.emailOtp;
+
+  if(!phoneVerified || !emailVerified){
+    if(!confirm('Phone or email not verified. Submit anyway?')) return;
+  }
+
+  // simulate submission
+  document.getElementById('finalMessage').innerHTML = '<span class="badge">Submitting...</span>';
+  setTimeout(()=>{
+    document.getElementById('finalMessage').innerHTML = '<span class="verified">✅ Verification submitted successfully. Our team will review your documents.</span>';
+    // optionally disable form or reset
+  },1200);
+});
+
+/* Save Draft */
+document.getElementById('saveDraft').addEventListener('click', ()=>{
+  const draft = {
+    name: document.getElementById('fullName').value,
+    age: document.getElementById('age').value,
+    sex: document.querySelector('input[name="sex"]:checked')?.value || '',
+    nationality: document.getElementById('nationality').value,
+    address: document.getElementById('address').value,
+    phone: document.getElementById('phone').value,
+    email: document.getElementById('email').value
+  };
+  localStorage.setItem('ts_verification_draft', JSON.stringify(draft));
+  alert('Draft saved locally in your browser.');
+});
+
+/* Load draft on page load if available */
+window.addEventListener('load', ()=>{
+  const d = localStorage.getItem('ts_verification_draft');
+  if(d){
+    if(confirm('Load saved draft?')){
+      const draft = JSON.parse(d);
+      document.getElementById('fullName').value = draft.name || '';
+      document.getElementById('age').value = draft.age || '';
+      if(draft.sex) document.querySelector(`input[name="sex"][value="${draft.sex}"]`)?.click();
+      document.getElementById('nationality').value = draft.nationality || 'India';
+      document.getElementById('address').value = draft.address || '';
+      document.getElementById('phone').value = draft.phone || '';
+      document.getElementById('email').value = draft.email || '';
+    }
+  }
+});
+
+/* Extra: allow changing phone number and re-sending OTP (user can edit input) */
+/* The UI already allows editing the phone field. We ensure user can request new OTP anytime. */
+
+</script>
+</body>
+</html>

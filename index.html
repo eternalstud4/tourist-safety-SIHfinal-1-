@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tourist Safety App – Login & Registration</title>
+<style>
+/* ---------- BASIC RESET ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+}
+
+/* ---------- CONTAINER ---------- */
+.container {
+  width: 400px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+.header {
+  background: #0077b6;
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+}
+.header h1 {
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+.header p {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+/* ---------- FORMS ---------- */
+.form-container {
+  padding: 30px;
+}
+
+form {
+  display: none;
+}
+
+form.active {
+  display: block;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #0077b6;
+}
+
+.inputBox {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.inputBox input {
+  width: 100%;
+  padding: 10px;
+  outline: none;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+}
+
+.inputBox label {
+  position: absolute;
+  left: 10px;
+  top: -8px;
+  background: #fff;
+  padding: 0 5px;
+  font-size: 12px;
+  color: #555;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #0077b6;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.3s ease;
+}
+
+button:hover {
+  background: #005f8a;
+}
+
+.options {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.options a {
+  color: #0077b6;
+  text-decoration: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#message {
+  margin-top: 15px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* Responsive */
+@media(max-width:420px){
+  .container{
+    width:90%;
+  }
+}
+.verify-btn {
+  display: inline-block;
+  padding: 10px 15px;
+  background: #0077b6;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 5px;
+  font-weight: bold;
+  transition: background 0.3s ease;
+}
+
+.verify-btn:hover {
+  background: #005f8a;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Tourist Safety App</h1>
+    <p>Secure Login & Registration</p>
+  </div>
+  <div class="form-container">
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="active">
+      <h2>Login</h2>
+      <div class="inputBox">
+        <input type="text" id="loginUserId" required>
+        <label>User ID / Phone Number</label>
+      </div>
+      <div class="inputBox">
+        <input type="password" id="loginPassword" required>
+        <label>Password</label>
+      </div>
+      <button type="submit">Login</button>
+      <div class="options">
+        <a id="forgotPassword">Forgot Password?</a><br><br>
+        Don’t have an account? <a id="showRegister">Register</a>
+      </div>
+      <p id="loginMessage"></p>
+      <!-- 👇 ADD THIS AT THE END OF LOGIN FORM -->
+<div style="text-align:right; margin-top:15px;">
+  <a href="verification.html" class="verify-btn">Go to Verification</a>
+</div>
+    </form>
+
+    <!-- REGISTRATION FORM -->
+    <form id="registerForm">
+      <h2>Register</h2>
+      <div class="inputBox">
+        <input type="text" id="regName" required>
+        <label>Full Name</label>
+      </div>
+      <div class="inputBox">
+        <input type="text" id="regPhone" required>
+        <label>Phone Number</label>
+      </div>
+      <div class="inputBox">
+        <input type="password" id="regPassword" required>
+        <label>Password</label>
+      </div>
+      <div class="inputBox">
+        <input type="password" id="regConfirmPassword" required>
+        <label>Confirm Password</label>
+      </div>
+      <button type="submit">Register</button>
+      <div class="options">
+        Already have an account? <a id="showLogin">Login</a>
+      </div>
+      <p id="registerMessage"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+// Switch between Login and Registration
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+
+document.getElementById('showRegister').addEventListener('click', () => {
+  loginForm.classList.remove('active');
+  registerForm.classList.add('active');
+});
+document.getElementById('showLogin').addEventListener('click', () => {
+  registerForm.classList.remove('active');
+  loginForm.classList.add('active');
+});
+
+// Demo credentials
+const correctUserId = "admin";
+const correctPassword = "1234";
+
+// Handle Login
+loginForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const userId = document.getElementById('loginUserId').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+  const message = document.getElementById('loginMessage');
+
+  if (userId === correctUserId && password === correctPassword) {
+    message.style.color = "green";
+    message.textContent = "✅ Login successful 🎉 Welcome to Tourist Safety App!";
+  } else {
+    message.style.color = "red";
+    message.textContent = "❌ Login failed: Wrong credentials!";
+  }
+});
+
+// Handle Registration
+registerForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const password = document.getElementById('regPassword').value.trim();
+  const confirm = document.getElementById('regConfirmPassword').value.trim();
+  const message = document.getElementById('registerMessage');
+
+  if (password !== confirm) {
+    message.style.color = "red";
+    message.textContent = "❌ Passwords do not match!";
+    return;
+  }
+
+  // This is just a demo — in a real app you'd save to a database
+  message.style.color = "green";
+  message.textContent = `✅ Registration successful 🎉 Welcome, ${name}!`;
+  registerForm.reset();
+
+  // Switch back to login after registration
+  setTimeout(() => {
+    registerForm.classList.remove('active');
+    loginForm.classList.add('active');
+    message.textContent = "";
+  }, 1500);
+});
+
+// Forgot Password
+document.getElementById('forgotPassword').addEventListener('click', () => {
+  alert("Please contact Tourist Safety Support at 1800-123-456 for password assistance.");
+});
+</script>
+</body>
+</html> 
+
